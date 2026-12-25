@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Applications of World Models in Autonomous Driving</title>
+<meta name="description" content="Project page for the review: Applications of world models in autonomous driving (arXiv:2612.40879).">
+<style>
+:root{
+  --bg:#f6f8fa; --surface:#ffffff; --surface2:#eef2f6; --ink:#0d1117; --muted:#57606a;
+  --line:#d0d7de; --accent:#0969da; --accent-ink:#ffffff; --green:#1a7f37; --amber:#9a6700;
+  --amber-bg:#fff8c5; --hero:#0b1220; --hero-ink:#e6edf3; --hero-muted:#9fb3c8;
+  --cyan:#39c5cf; --orange:#f0883e; --pink:#db61a2; --code:#0d1117; --code-ink:#e6edf3;
+  --shadow:0 1px 2px rgba(13,17,23,.06),0 8px 24px rgba(13,17,23,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d1117; --surface:#161b22; --surface2:#1c2129; --ink:#e6edf3; --muted:#9198a1;
+    --line:#30363d; --accent:#4493f8; --green:#3fb950; --amber:#d29922; --amber-bg:#2d2103;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer;min-height:40px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* ---------- top bar, GitHub-style ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:var(--hero);color:var(--hero-ink);border-bottom:1px solid #21262d}
+.topbar .wrap{display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--hero-ink);font-weight:600;font-size:15px}
+.brand:hover{text-decoration:none}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#1f6feb,#39c5cf);
+  display:grid;place-items:center;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#fff;flex:none}
+.brand small{display:block;font-weight:400;color:var(--hero-muted);font-size:11.5px;line-height:1.2}
+.topnav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.topnav a{color:var(--hero-ink);font-size:14px;padding:8px 10px;border-radius:6px;min-height:36px;display:inline-flex;align-items:center}
+.topnav a:hover{background:rgba(255,255,255,.08);text-decoration:none}
+.topnav a.active{background:rgba(255,255,255,.14)}
+.topbar .arxiv-btn{background:#238636;color:#fff;border:1px solid rgba(240,246,252,.15);
+  padding:7px 14px;border-radius:6px;font-size:14px;font-weight:600;min-height:36px;display:inline-flex;align-items:center}
+.topbar .arxiv-btn:hover{background:#2ea043;text-decoration:none}
+
+/* ---------- hero ---------- */
+.hero{background:radial-gradient(900px 420px at 85% -10%,rgba(57,197,207,.22),transparent 60%),
+  radial-gradient(700px 380px at 5% 110%,rgba(31,111,235,.28),transparent 60%),var(--hero);
+  color:var(--hero-ink);padding:56px 0 44px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.badge{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:4px 10px;border-radius:999px;
+  border:1px solid rgba(230,237,243,.28);color:var(--hero-ink)}
+.badge.solid{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.badge.green{background:rgba(35,134,54,.25);border-color:rgba(63,185,80,.5)}
+.hero h1{font-family:"Iowan Old Style",Palatino,Georgia,"Songti SC",serif;font-weight:600;
+  font-size:clamp(32px,5.6vw,56px);line-height:1.12;margin:0 0 16px;max-width:16em;letter-spacing:-.01em}
+.hero .thesis{font-size:clamp(17px,2.4vw,21px);color:#c9d6e4;max-width:44em;margin:0 0 8px}
+.hero .thesis strong{color:#fff}
+.hero .thesis-zh{color:var(--hero-muted);font-size:15px;max-width:44em;margin:0 0 26px}
+.authors{font-size:15px;line-height:1.9;color:#c9d6e4;max-width:56em;margin:0 0 6px}
+.authors b{color:#fff;font-weight:600}
+.affil-note{color:var(--hero-muted);font-size:13px;margin:0 0 28px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:8px;font-size:15px;
+  font-weight:600;border:1px solid transparent;min-height:44px}
+.btn.primary{background:#238636;color:#fff}
+.btn.primary:hover{background:#2ea043;text-decoration:none}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--hero-ink);border-color:rgba(230,237,243,.3)}
+.btn.ghost:hover{background:rgba(255,255,255,.13);text-decoration:none}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(230,237,243,.16);
+  border:1px solid rgba(230,237,243,.16);border-radius:12px;overflow:hidden}
+.hero-stats>div{background:rgba(11,18,32,.72);padding:16px 18px;min-width:0}
+.hero-stats .n{font-family:ui-monospace,Menlo,monospace;font-size:26px;color:#fff;line-height:1.1}
+.hero-stats .l{font-size:12.5px;color:var(--hero-muted);margin-top:4px;line-height:1.45}
+@media(max-width:720px){.hero-stats{grid-template-columns:repeat(2,1fr)}.hero{padding:38px 0 32px}
+.topbar .wrap{gap:8px}.brand small{display:none}.topbar .arxiv-btn{margin-left:auto}
+.topnav{order:3;width:100%;margin-left:0}.topnav a{font-size:13px;padding:6px 7px}}
+
+/* ---------- sections ---------- */
+section{padding:52px 0 8px}
+.sec-head{margin-bottom:22px}
+.sec-head .kicker{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--accent);letter-spacing:.04em}
+.sec-head h2{font-family:"Iowan Old Style",Palatino,Georgia,"Songti SC",serif;font-size:clamp(25px,3.6vw,34px);
+  margin:6px 0 8px;line-height:1.2;font-weight:600}
+.sec-head h2 .zh{font-size:.58em;color:var(--muted);font-weight:400;margin-left:10px;white-space:nowrap}
+.sec-head p{color:var(--muted);max-width:46em;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.abstract{padding:26px 28px}
+.abstract p{margin:0 0 14px}
+.abstract p:last-child{margin-bottom:0}
+.abstract .zh-box{border-top:1px dashed var(--line);padding-top:16px;color:var(--muted);font-size:15px}
+.abstract .zh-box b{color:var(--ink)}
+.callout{border:1px solid var(--line);border-left:4px solid var(--amber);background:var(--amber-bg);
+  border-radius:8px;padding:16px 20px;margin-top:18px;font-size:15px}
+.callout b{color:var(--amber)}
+
+/* three lenses */
+.lenses{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.lenses{grid-template-columns:1fr}}
+.lens{padding:24px}
+.lens .no{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--accent)}
+.lens h3{margin:8px 0 4px;font-size:19px}
+.lens h3 .zh{color:var(--muted);font-size:14px;font-weight:400;margin-left:8px}
+.lens p{color:var(--muted);font-size:15px;margin:8px 0 14px}
+.lens ul{margin:0;padding:0;list-style:none}
+.lens li{padding:7px 0;border-top:1px solid var(--line);font-size:14.5px;display:flex;gap:8px}
+.lens li::before{content:"▸";color:var(--accent);flex:none}
+
+/* tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0}
+.tab-btn{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:8px 8px 0 0;
+  padding:10px 18px;font-weight:600;font-size:15px;border-bottom:none;position:relative;top:1px}
+.tab-btn[aria-selected="true"]{background:var(--surface);color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.tab-btn[aria-selected="false"]{background:var(--surface2);color:var(--muted)}
+.tab-panel{padding:26px 28px;border-radius:0 12px 12px 12px}
+.tab-panel h3{margin:0 0 6px;font-size:20px}
+.tab-panel .zh{color:var(--muted);font-weight:400;font-size:15px;margin-left:8px}
+.tab-panel>p{color:var(--muted);max-width:48em;margin:0 0 18px}
+.spec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.spec-grid{grid-template-columns:1fr}}
+.spec{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.spec .t{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--accent);letter-spacing:.03em;margin-bottom:6px}
+.spec p{margin:0;font-size:14.5px;color:var(--muted)}
+.spec p b{color:var(--ink)}
+
+/* applications */
+.app-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:820px){.app-grid{grid-template-columns:1fr}}
+.app{padding:24px;text-align:left;width:100%;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.app:hover{border-color:var(--accent)}
+.app[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,var(--shadow)}
+.app .icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px}
+.app h3{margin:0 0 2px;font-size:18px}
+.app h3 .zh{color:var(--muted);font-size:14px;font-weight:400;margin-left:8px}
+.app p{color:var(--muted);font-size:15px;margin:8px 0 0}
+.app-detail{margin-top:16px;padding:22px 26px}
+.app-detail .row{display:grid;grid-template-columns:170px 1fr;gap:8px 20px;font-size:15px}
+.app-detail .row dt{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--accent);padding-top:3px}
+.app-detail .row dd{margin:0;color:var(--muted)}
+.app-detail .row dd b{color:var(--ink)}
+@media(max-width:640px){.app-detail .row{grid-template-columns:1fr}.app-detail .row dt{padding-top:10px}}
+
+/* horizon interactive */
+.horizon{padding:26px 28px}
+.horizon-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+.horizon-top .readout{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.horizon-top .readout b{font-size:22px;color:var(--accent)}
+.verdict{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.verdict.ok{background:rgba(26,127,55,.14);color:var(--green)}
+.verdict.mid{background:var(--amber-bg);color:var(--amber)}
+.verdict.bad{background:rgba(207,34,46,.12);color:#cf222e}
+@media (prefers-color-scheme: dark){.verdict.bad{color:#ff7b72}}
+input[type=range]{width:100%;accent-color:var(--accent);height:40px;margin:2px 0 0}
+.scale{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+.horizon svg{width:100%;height:auto;display:block;margin-top:14px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:22px;height:3px;border-radius:2px;display:inline-block}
+.schematic-note{font-size:13px;color:var(--muted);margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+
+/* evaluation gap */
+.gap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.gap-grid{grid-template-columns:1fr}}
+.gap{padding:24px}
+.gap .metric{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--accent)}
+.gap h3{margin:8px 0 8px;font-size:18px}
+.gap p{color:var(--muted);font-size:15px;margin:0}
+.gap .warn{margin-top:14px;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.gap .warn b{color:var(--amber)}
+
+/* code blocks */
+.code-card{overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.code-head .fname{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--muted)}
+.copy-btn{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:6px;
+  padding:6px 14px;font-size:13.5px;font-weight:600;min-height:36px}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+pre{margin:0;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:var(--code-ink);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.two-col>*{min-width:0}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+.steps{padding:24px 26px}
+.steps ol{margin:0;padding-left:22px}
+.steps li{margin-bottom:12px;font-size:15px;color:var(--muted)}
+.steps li b{color:var(--ink)}
+.steps code,.inline-code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--surface2);
+  border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
+.repo-tree{padding:22px 26px}
+.repo-tree h3{margin:0 0 12px;font-size:17px}
+.repo-tree pre{background:transparent;color:var(--muted);padding:0;font-size:13px}
+.repo-tree pre b{color:var(--ink);font-weight:600}
+
+/* companion paper list */
+.paperlist{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:26px 28px}
+.paperlist h3{margin:0 0 6px;font-size:19px}
+.paperlist h3 .zh{color:var(--muted);font-size:14px;font-weight:400;margin-left:8px}
+.paperlist p{color:var(--muted);font-size:15px;margin:0;max-width:44em}
+.paperlist .repo{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--accent);margin-top:10px;overflow-wrap:anywhere}
+.paperlist .btn.repo-btn{background:#238636;color:#fff;white-space:nowrap}
+.paperlist .btn.repo-btn:hover{background:#2ea043;text-decoration:none}
+@media(max-width:720px){.paperlist{grid-template-columns:1fr}.paperlist .btn.repo-btn{justify-content:center}}
+
+footer{margin-top:64px;border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;
+  font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <span class="mark">WM</span>
+      <span>Applications-of-World-Models-in-Autonomous-Driving<small>Review · Project Page</small></span>
+    </a>
+    <nav class="topnav" id="topnav" aria-label="Sections">
+      <a href="#abstract">Abstract</a>
+      <a href="#framework">Framework</a>
+      <a href="#applications">Applications</a>
+      <a href="#evaluation">Evaluation</a>
+      <a href="#paper-list">Paper List</a>
+      <a href="#citation">Citation</a>
+      <a href="#deploy">GitHub Pages</a>
+    </nav>
+    <a class="arxiv-btn" href="https://arxiv.org/abs/2612.40879" target="_blank" rel="noopener">arXiv ↗</a>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <div class="badges">
+      <span class="badge solid">REVIEW</span>
+      <span class="badge">arXiv:2612.40879</span>
+      <span class="badge">cs.RO</span>
+      <span class="badge green">Submitted 24 Dec 2026</span>
+    </div>
+    <h1>Applications of World Models in Autonomous Driving</h1>
+    <p class="thesis">A useful future is not just a realistic one. This review asks what a driving
+      world model must get right — <strong>for the job it is actually doing</strong> — and how long
+      its predictions stay credible enough to use.</p>
+    <p class="thesis-zh">画得像，不等于用得上。这篇综述追问：驾驶世界模型要为它真正承担的任务答对什么，以及它的预测能可信多久。</p>
+    <p class="authors">
+      <b>Zhengxian Chen</b>, <b>Pengyi Xiao</b>, <b>Boqi Li</b>, <b>Jiwei Yang</b>, <b>Lechen Hu</b>,
+      <b>Wenfeng Guo</b>, <b>Jiapeng Li</b>, <b>Qizhang Wu</b>, <b>Yikai Zhang</b>, <b>Yanbiao Ma</b>,
+      <b>Xiaoshuai Hao</b>, <b>Chaosheng Huang</b>
+    </p>
+    <p class="affil-note">12 authors · Computer Science &gt; Robotics · v1, 24 December 2026</p>
+    <div class="cta">
+      <a class="btn primary" href="https://arxiv.org/abs/2612.40879" target="_blank" rel="noopener">Read on arXiv</a>
+      <a class="btn ghost" href="https://github.com/thu-vinlab/Awesome-Autonomous-Driving-World-Model" target="_blank" rel="noopener">Awesome paper list ↗</a>
+      <button class="btn ghost" type="button" data-copy="bibtex">Copy BibTeX</button>
+      <a class="btn ghost" href="#framework">Explore the framework ↓</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="n">3</div><div class="l">lenses: representation, rollout, role in the system</div></div>
+      <div><div class="n">4</div><div class="l">application roles — data, representation, simulation, planning</div></div>
+      <div><div class="n">2</div><div class="l">capabilities to evaluate separately: action-conditioning &amp; recursive rollout</div></div>
+      <div><div class="n">1</div><div class="l">proposed reporting concept: the credible rollout horizon</div></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- Abstract -->
+  <section id="abstract">
+    <div class="sec-head">
+      <div class="kicker">01 · ABSTRACT</div>
+      <h2>What this review argues<span class="zh">摘要</span></h2>
+    </div>
+    <div class="card abstract">
+      <p>World models for autonomous driving predict how traffic scenes evolve and are increasingly
+        used for data generation, representation learning, simulation and planning. The requirements
+        for these applications vary considerably. A simulated driving sequence may provide useful
+        training data yet offer little insight into how surrounding traffic would respond to an
+        alternative manoeuvre.</p>
+      <p>In this Review, we examine driving world models in terms of their future-state
+        representations, rollout mechanisms and roles in the driving system. The choice between
+        sensor observations, structured scene states and latent states affects which prediction
+        errors are observable and how readily they can be assessed. How these errors accumulate
+        depends in part on the rollout mechanism, whereas their consequences depend on the intended
+        application.</p>
+      <p>We examine the evidence for action-conditioned prediction and recursive rollout, two
+        capabilities that require separate evaluation. Existing benchmarks reveal discrepancies
+        between visual fidelity, trajectory adherence and closed-loop performance. To assess how
+        long predictions remain useful for a particular task, we propose reporting the
+        <b>credible rollout horizon</b>. We also consider how computational constraints and
+        prediction reliability affect the use of world models in real-time driving systems.</p>
+      <div class="zh-box">
+        <b>中文解读：</b>驾驶世界模型正在被用于数据生成、表征学习、仿真与规划，但这四种用途的要求差别很大——
+        一段模拟序列可以是很好的训练数据，却未必能回答“如果我换一个动作，周围交通会如何反应”。
+        综述从未来状态表征、rollout 机制、在驾驶系统中的角色三条线展开，指出动作条件预测与递归 rollout
+        是两种需要分开评测的能力；现有基准中，视觉保真度、轨迹贴合度与闭环表现彼此并不一致。
+        为此作者提议报告 <b>credible rollout horizon（可信 rollout 时域）</b>：预测对某个具体任务能保持有用多久。
+      </div>
+    </div>
+    <div class="callout">
+      <b>The one-sentence takeaway —</b> judge a driving world model by the decision it informs,
+      not by how convincing its generated future looks.
+      <span lang="zh">用它支撑的决策来评判它，而不是用生成画面的逼真程度。</span>
+    </div>
+  </section>
+
+  <!-- Framework -->
+  <section id="framework">
+    <div class="sec-head">
+      <div class="kicker">02 · FRAMEWORK</div>
+      <h2>Three lenses on every driving world model<span class="zh">分析框架</span></h2>
+      <p>The review organises the field not by architecture, but by three questions that determine
+        what can go wrong, how errors compound, and who pays for them.</p>
+    </div>
+    <div class="lenses">
+      <article class="card lens">
+        <div class="no">LENS 01</div>
+        <h3>Future-state representation<span class="zh">未来状态表征</span></h3>
+        <p>What form does the predicted future take? The choice decides which prediction errors are
+          even observable — and how readily they can be assessed.</p>
+        <ul>
+          <li>Sensor observations</li>
+          <li>Structured scene states</li>
+          <li>Latent states</li>
+        </ul>
+      </article>
+      <article class="card lens">
+        <div class="no">LENS 02</div>
+        <h3>Rollout mechanism<span class="zh">Rollout 机制</span></h3>
+        <p>How is the future unrolled, step after step? The mechanism governs how prediction errors
+          accumulate over the horizon.</p>
+        <ul>
+          <li>Action-conditioned prediction</li>
+          <li>Recursive rollout</li>
+          <li>Error accumulation over time</li>
+        </ul>
+      </article>
+      <article class="card lens">
+        <div class="no">LENS 03</div>
+        <h3>Role in the driving system<span class="zh">在系统中的角色</span></h3>
+        <p>What job does the model do? The intended application determines the consequences of
+          being wrong — the same error is harmless in one role, decisive in another.</p>
+        <ul>
+          <li>Data generation</li>
+          <li>Representation learning</li>
+          <li>Simulation &amp; planning</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- Representations -->
+  <section id="representations">
+    <div class="sec-head">
+      <div class="kicker">03 · REPRESENTATIONS</div>
+      <h2>What form should the future take?<span class="zh">三种表征</span></h2>
+      <p>Switch between the three representation families. For each: what you can inspect, what
+        stays hidden, and the question to ask before trusting it.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Representation families">
+      <button class="tab-btn" role="tab" id="tab-sensor" aria-controls="panel-rep" aria-selected="true" data-rep="sensor">Sensor observations</button>
+      <button class="tab-btn" role="tab" id="tab-structured" aria-controls="panel-rep" aria-selected="false" data-rep="structured">Structured scene states</button>
+      <button class="tab-btn" role="tab" id="tab-latent" aria-controls="panel-rep" aria-selected="false" data-rep="latent">Latent states</button>
+    </div>
+    <div class="card tab-panel" id="panel-rep" role="tabpanel" aria-labelledby="tab-sensor">
+      <h3 id="rep-title"></h3>
+      <p id="rep-desc"></p>
+      <div class="spec-grid">
+        <div class="spec"><div class="t">ERRORS YOU CAN SEE</div><p id="rep-see"></p></div>
+        <div class="spec"><div class="t">ERRORS THAT HIDE</div><p id="rep-hide"></p></div>
+        <div class="spec"><div class="t">ASK BEFORE TRUSTING</div><p id="rep-ask"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Applications -->
+  <section id="applications">
+    <div class="sec-head">
+      <div class="kicker">04 · APPLICATIONS</div>
+      <h2>Four roles, four different bars<span class="zh">四种应用</span></h2>
+      <p>Requirements vary considerably across applications. Select a role to see what it demands
+        of the model — and what it can forgive.</p>
+    </div>
+    <div class="app-grid" id="app-grid"></div>
+    <div class="card app-detail" aria-live="polite">
+      <dl class="row" style="margin:0">
+        <dt>ROLE</dt><dd id="app-role"></dd>
+        <dt>WHAT IT NEEDS</dt><dd id="app-needs"></dd>
+        <dt>WHAT IT FORGIVES</dt><dd id="app-forgives"></dd>
+        <dt>FAILURE THAT MATTERS</dt><dd id="app-failure"></dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Evaluation -->
+  <section id="evaluation">
+    <div class="sec-head">
+      <div class="kicker">05 · EVALUATION</div>
+      <h2>Good-looking ≠ good to drive with<span class="zh">评测落差</span></h2>
+      <p>Existing benchmarks reveal discrepancies between three things that are often treated as
+        proxies for one another. They are not interchangeable — and two underlying capabilities,
+        action-conditioned prediction and recursive rollout, require separate evaluation.</p>
+    </div>
+    <div class="gap-grid">
+      <article class="card gap">
+        <div class="metric">METRIC FAMILY A</div>
+        <h3>Visual fidelity</h3>
+        <p>How realistic the generated future looks — sharpness, consistency, plausibility of the
+          rendered scene.</p>
+        <p class="warn"><b>Blind spot:</b> a beautiful rollout can still ignore your action, or
+          quietly break the traffic rules that matter.</p>
+      </article>
+      <article class="card gap">
+        <div class="metric">METRIC FAMILY B</div>
+        <h3>Trajectory adherence</h3>
+        <p>Whether agents in the predicted future actually follow the trajectories and manoeuvres
+          they were conditioned on.</p>
+        <p class="warn"><b>Blind spot:</b> adherence on logged data says little about how traffic
+          responds to a manoeuvre nobody took.</p>
+      </article>
+      <article class="card gap">
+        <div class="metric">METRIC FAMILY C</div>
+        <h3>Closed-loop performance</h3>
+        <p>What happens when a planner actually drives inside the model's imagined future,
+          step after step.</p>
+        <p class="warn"><b>Blind spot:</b> the most decision-relevant test — and the one where
+          accumulated rollout error bites hardest.</p>
+      </article>
+    </div>
+
+    <div class="sec-head" style="margin-top:44px">
+      <div class="kicker">THE PROPOSAL</div>
+      <h2>The credible rollout horizon<span class="zh">可信 rollout 时域</span></h2>
+      <p>Instead of asking “how far can it predict?”, report how long predictions remain useful
+        <em>for a particular task</em>. Drag the horizon and watch the three metric families
+        drift apart — the credible horizon ends where the task-relevant one gives out.</p>
+    </div>
+    <div class="card horizon">
+      <div class="horizon-top">
+        <div class="readout">horizon&nbsp; <b id="horizon-val">3.0s</b></div>
+        <span class="verdict ok" id="horizon-verdict">Within the credible horizon</span>
+      </div>
+      <input type="range" id="horizon-range" min="0" max="8" step="0.1" value="3"
+             aria-label="Rollout horizon in seconds">
+      <div class="scale"><span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span></div>
+      <svg id="horizon-svg" viewBox="0 0 960 340" role="img"
+           aria-label="Schematic chart: visual fidelity, trajectory adherence and closed-loop usefulness decay at different rates as the rollout horizon grows.">
+        <!-- grid -->
+        <g stroke="currentColor" opacity="0.14">
+          <line x1="70" y1="30" x2="70" y2="290"/><line x1="70" y1="290" x2="920" y2="290"/>
+          <line x1="70" y1="95" x2="920" y2="95"/><line x1="70" y1="160" x2="920" y2="160"/>
+          <line x1="70" y1="225" x2="920" y2="225"/>
+        </g>
+        <g font-family="ui-monospace,Menlo,monospace" font-size="12" fill="currentColor" opacity="0.55">
+          <text x="30" y="99">high</text><text x="34" y="229">low</text>
+          <text x="66" y="312">0s</text><text x="278" y="312">2s</text><text x="490" y="312">4s</text>
+          <text x="702" y="312">6s</text><text x="906" y="312">8s</text>
+          <text x="70" y="20">usefulness for the task →</text>
+        </g>
+        <!-- credible zone -->
+        <rect id="credible-zone" x="70" y="30" width="0" height="260" fill="#1a7f37" opacity="0.08"/>
+        <!-- curves: x = 70 + t/8*850 ; y from schematic decay -->
+        <path id="curve-visual" fill="none" stroke="#39c5cf" stroke-width="3" stroke-linecap="round"/>
+        <path id="curve-traj" fill="none" stroke="#f0883e" stroke-width="3" stroke-linecap="round"/>
+        <path id="curve-closed" fill="none" stroke="#db61a2" stroke-width="3" stroke-linecap="round"/>
+        <line id="horizon-line" y1="30" y2="290" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.6"/>
+        <circle id="dot-visual" r="6" fill="#39c5cf" stroke="#fff" stroke-width="2"/>
+        <circle id="dot-traj" r="6" fill="#f0883e" stroke="#fff" stroke-width="2"/>
+        <circle id="dot-closed" r="6" fill="#db61a2" stroke="#fff" stroke-width="2"/>
+      </svg>
+      <div class="legend">
+        <span><i style="background:#39c5cf"></i>Visual fidelity</span>
+        <span><i style="background:#f0883e"></i>Trajectory adherence</span>
+        <span><i style="background:#db61a2"></i>Closed-loop usefulness</span>
+        <span><i style="background:rgba(26,127,55,.35);height:12px"></i>Credible zone (task-dependent)</span>
+      </div>
+      <p class="schematic-note">Schematic illustration of the concept, drawn for this page — not data
+        from the paper. The point is the ordering: looks can stay convincing long after the
+        prediction stops being safe to plan with, so the horizon must be reported per task.</p>
+    </div>
+
+    <div class="callout">
+      <b>Real-time reality check —</b> in a deployed driving system, computational constraints and
+      prediction reliability are part of the model, not an afterthought: a rollout that arrives
+      too late, or cannot say how much it should be trusted, does not help the planner.
+      <span lang="zh">算力与可靠性是模型的一部分：来得太晚、或说不清自己有多可信的预测，帮不了规划器。</span>
+    </div>
+  </section>
+
+  <!-- Companion paper list -->
+  <section id="paper-list">
+    <div class="sec-head">
+      <div class="kicker">06 · PAPER LIST</div>
+      <h2>The companion paper library<span class="zh">配套论文库</span></h2>
+      <p>This review ships with a curated companion repository collecting the autonomous-driving
+        world-model literature it surveys — start there to go from the framework to the papers.</p>
+    </div>
+    <div class="card paperlist">
+      <div>
+        <h3>Awesome Autonomous Driving World Model<span class="zh">自动驾驶世界模型论文库</span></h3>
+        <p>A curated list of papers on world models for autonomous driving, maintained alongside
+          this review. <span lang="zh">与本综述配套维护的论文库，收录自动驾驶世界模型相关工作，可按综述的框架顺藤摸瓜读原文。</span></p>
+        <div class="repo">github.com/thu-vinlab/Awesome-Autonomous-Driving-World-Model</div>
+      </div>
+      <a class="btn repo-btn" href="https://github.com/thu-vinlab/Awesome-Autonomous-Driving-World-Model" target="_blank" rel="noopener">Browse the paper list ↗</a>
+    </div>
+  </section>
+
+  <!-- Citation -->
+  <section id="citation">
+    <div class="sec-head">
+      <div class="kicker">07 · CITATION</div>
+      <h2>Cite this review<span class="zh">引用</span></h2>
+      <p>Chen et al., <em>Applications of world models in autonomous driving</em>,
+        arXiv:2612.40879 [cs.RO], 2026.</p>
+    </div>
+    <div class="card code-card">
+      <div class="code-head">
+        <span class="fname">citation.bib</span>
+        <button class="copy-btn" type="button" data-copy="bibtex">Copy BibTeX</button>
+      </div>
+      <pre id="bibtex">@misc{chen2026applications,
+  title         = {Applications of world models in autonomous driving},
+  author        = {Zhengxian Chen and Pengyi Xiao and Boqi Li and Jiwei Yang
+                   and Lechen Hu and Wenfeng Guo and Jiapeng Li and Qizhang Wu
+                   and Yikai Zhang and Yanbiao Ma and Xiaoshuai Hao
+                   and Chaosheng Huang},
+  year          = {2026},
+  eprint        = {2612.40879},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.40879}
+}</pre>
+    </div>
+  </section>
+
+  <!-- Deploy -->
+  <section id="deploy">
+    <div class="sec-head">
+      <div class="kicker">08 · GITHUB PAGES</div>
+      <h2>Publish this page as the project site<span class="zh">部署到 GitHub</span></h2>
+      <p>This page is a single self-contained <span class="inline-code">index.html</span> — no build
+        step. Drop it into a repository and turn on GitHub Pages to make it the paper's official site.</p>
+    </div>
+    <div class="two-col">
+      <div class="card steps">
+        <ol>
+          <li><b>Create the repository</b> under
+            <a href="https://github.com/Pengyi-Xiao" target="_blank" rel="noopener">github.com/Pengyi-Xiao</a>,
+            e.g. <code>Applications-of-World-Models-in-Autonomous-Driving</code> (public).</li>
+          <li><b>Add this page</b> as <code>index.html</code> in the repo root, plus the
+            <code>README.md</code> below so the repo front page matches the site.</li>
+          <li><b>Enable Pages:</b> Settings → Pages → Source: <i>Deploy from a branch</i> →
+            <code>main</code> / <code>(root)</code>.</li>
+          <li><b>Link it back:</b> put the Pages URL in the repo's “About” website field, cross-link
+            the companion
+            <a href="https://github.com/thu-vinlab/Awesome-Autonomous-Driving-World-Model" target="_blank" rel="noopener">Awesome-Autonomous-Driving-World-Model</a>
+            paper list, and add the arXiv link to the paper's next version.</li>
+        </ol>
+        <div class="repo-tree" style="padding:14px 0 0">
+          <pre><b>Applications-of-World-Models-in-Autonomous-Driving/</b>
+├── <b>index.html</b>   ← this page
+├── <b>README.md</b>    ← template on the right
+└── assets/        ← figures, teaser video (optional)</pre>
+        </div>
+      </div>
+      <div class="card code-card">
+        <div class="code-head">
+          <span class="fname">README.md</span>
+          <button class="copy-btn" type="button" data-copy="readme">Copy README</button>
+        </div>
+        <pre id="readme"># Applications of World Models in Autonomous Driving
+
+Project page for the review by Zhengxian Chen, Pengyi Xiao, Boqi Li,
+Jiwei Yang, Lechen Hu, Wenfeng Guo, Jiapeng Li, Qizhang Wu,
+Yikai Zhang, Yanbiao Ma, Xiaoshuai Hao and Chaosheng Huang.
+
+**Paper:** https://arxiv.org/abs/2612.40879 (cs.RO, Dec 2026)
+**Project page:** https://pengyi-xiao.github.io/Applications-of-World-Models-in-Autonomous-Driving/
+**Companion paper list:** https://github.com/thu-vinlab/Awesome-Autonomous-Driving-World-Model
+
+A useful future is not just a realistic one. We examine driving
+world models by their future-state representations, rollout
+mechanisms and roles in the driving system — and propose reporting
+the **credible rollout horizon**: how long predictions remain
+useful for a particular task.
+
+## Citation
+
+```bibtex
+@misc{chen2026applications,
+  title  = {Applications of world models in autonomous driving},
+  author = {Zhengxian Chen and Pengyi Xiao and Boqi Li and Jiwei Yang
+            and Lechen Hu and Wenfeng Guo and Jiapeng Li and Qizhang Wu
+            and Yikai Zhang and Yanbiao Ma and Xiaoshuai Hao
+            and Chaosheng Huang},
+  year   = {2026},
+  eprint = {2612.40879},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO}
+}
+```</pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Applications of world models in autonomous driving · arXiv:2612.40879 [cs.RO] · v1, 24 Dec 2026</span>
+    <span>Source: <a href="https://arxiv.org/abs/2612.40879" target="_blank" rel="noopener">arxiv.org/abs/2612.40879</a>
+      · Paper list: <a href="https://github.com/thu-vinlab/Awesome-Autonomous-Driving-World-Model" target="_blank" rel="noopener">Awesome-Autonomous-Driving-World-Model</a>
+      · <a href="https://github.com/Pengyi-Xiao" target="_blank" rel="noopener">github.com/Pengyi-Xiao</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- copy helpers ---------- */
+  var toast = document.getElementById("toast"), toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 2200);
+  }
+  function copyText(text, label){
+    function done(){ showToast(label + " copied ✓"); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ showToast("Copy failed — select the text manually"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+  document.querySelectorAll("[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-copy");
+      var el = document.getElementById(id);
+      copyText(el.textContent.trim(), id === "bibtex" ? "BibTeX" : "README.md");
+    });
+  });
+
+  /* ---------- representation tabs ---------- */
+  var REPS = {
+    sensor: {
+      title: "Sensor observations", zh: "传感器观测",
+      desc: "The future is predicted in the space the car actually senses — camera frames, LiDAR sweeps, radar returns. Everything the model believes is, in principle, on display.",
+      see: "<b>Appearance errors</b> are directly inspectable: blur, flicker, objects popping in or vanishing, inconsistent geometry across views.",
+      hide: "<b>Intent and interaction</b> can hide behind good looks — a scene can render beautifully while the other drivers in it behave implausibly.",
+      ask: "Does fidelity survive conditioning on a <b>different ego action</b> than the one that was logged?"
+    },
+    structured: {
+      title: "Structured scene states", zh: "结构化场景状态",
+      desc: "The future is predicted as an explicit scene description — agent trajectories, occupancy grids, map elements. Compact, interpretable, and checkable against traffic rules.",
+      see: "<b>Behavioural errors</b> are measurable: collisions, off-road excursions, rule violations, trajectory deviation can each be counted.",
+      hide: "<b>Perception reality</b> hides: occlusion, sensor noise and appearance ambiguity are abstracted away, so the state can be cleaner than anything the car could know.",
+      ask: "Who produced the structured state, and does its <b>extraction error</b> stay inside the credible horizon too?"
+    },
+    latent: {
+      title: "Latent states", zh: "隐状态",
+      desc: "The future is predicted in a learned internal space, optimised for whatever downstream objective trained it. Efficient and expressive — and the hardest to audit.",
+      see: "<b>Downstream performance</b> is visible: if planning or prediction improves, the latent dynamics are carrying something real.",
+      hide: "<b>Almost everything else.</b> Which errors exist, where they accumulate, and whether the latent future still corresponds to a possible traffic scene is hard to observe directly.",
+      ask: "What <b>probe or decoder</b> lets you inspect the latent future before a planner trusts it?"
+    }
+  };
+  var repTitle = document.getElementById("rep-title"),
+      repDesc = document.getElementById("rep-desc"),
+      repSee = document.getElementById("rep-see"),
+      repHide = document.getElementById("rep-hide"),
+      repAsk = document.getElementById("rep-ask"),
+      panel = document.getElementById("panel-rep");
+  function selectRep(key){
+    var r = REPS[key];
+    repTitle.innerHTML = r.title + '<span class="zh">' + r.zh + "</span>";
+    repDesc.textContent = r.desc;
+    repSee.innerHTML = r.see; repHide.innerHTML = r.hide; repAsk.innerHTML = r.ask;
+    document.querySelectorAll(".tab-btn").forEach(function(b){
+      var on = b.getAttribute("data-rep") === key;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      if (on) panel.setAttribute("aria-labelledby", b.id);
+    });
+  }
+  document.querySelectorAll(".tab-btn").forEach(function(b){
+    b.addEventListener("click", function(){ selectRep(b.getAttribute("data-rep")); });
+  });
+  selectRep("sensor");
+
+  /* ---------- applications ---------- */
+  var APPS = [
+    { key:"data", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0969da" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="11" width="18" height="5" rx="1"/><path d="M7 20h10"/></svg>', bg:"rgba(31,111,235,.13)", title:"Data generation", zh:"数据生成",
+      blurb:"Synthesise rare, dangerous or simply missing driving sequences to train perception and prediction stacks.",
+      role:"<b>Data generation</b> — the model as a factory for training sequences.",
+      needs:"<b>Diversity and coverage</b> of the long tail, with labels that stay consistent with the generated scene.",
+      forgives:"Imperfect interactivity. A sequence can be useful training data even if it says little about how traffic would answer a different manoeuvre.",
+      failure:"<b>Confidently wrong labels</b> — generated scenes whose annotations teach the downstream model a world that does not exist." },
+    { key:"repr", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0e7c86" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-4-1 2-5z"/></svg>', bg:"rgba(57,197,207,.16)", title:"Representation learning", zh:"表征学习",
+      blurb:"Use future prediction as a training signal so the car's internal state captures dynamics, not just appearance.",
+      role:"<b>Representation learning</b> — the model as a teacher for the driving stack's internal state.",
+      needs:"A prediction target that forces the representation to encode <b>control-relevant dynamics</b> rather than texture.",
+      forgives:"Ugly rollouts. The generated future never has to be shown to anyone; only the representation is kept.",
+      failure:"<b>Capacity spent on appearance</b> — a representation that reconstructs the scene yet cannot support a decision." },
+    { key:"sim", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c2620a" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v14M16 5v14"/></svg>', bg:"rgba(240,136,62,.16)", title:"Simulation", zh:"仿真",
+      blurb:"Provide a reactive environment where policies can be tested, stressed and compared before touching the road.",
+      role:"<b>Simulation</b> — the model as a sparring partner and examiner for driving policies.",
+      needs:"<b>Action-conditioned, recursive rollout</b>: the world must respond to what the policy does, step after step, without drifting apart.",
+      forgives:"Photorealism gaps, as long as agent behaviour and scene logic stay faithful where decisions are made.",
+      failure:"<b>Verdicts that do not transfer</b> — policies that pass inside the model and fail on the road, or the reverse." },
+    { key:"plan", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b83a7d" stroke-width="2"><path d="M6 21L10 3M18 21L14 3M12 18v-3M12 12V9M12 6V4"/></svg>', bg:"rgba(219,97,162,.14)", title:"Planning", zh:"规划",
+      blurb:"Roll candidate manoeuvres forward inside the model and pick the future the car can live with.",
+      role:"<b>Planning</b> — the model inside the decision loop, imagining consequences before committing.",
+      needs:"<b>Reliable, fast, action-conditioned prediction</b> within the planner's time budget — plus an honest sense of its own uncertainty.",
+      forgives:"Short horizons, if the credible horizon is known and the planner respects it.",
+      failure:"<b>Planning against a fantasy</b> — optimising hard inside a future that stopped being credible seconds ago." }
+  ];
+  var grid = document.getElementById("app-grid");
+  APPS.forEach(function(a){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "card app"; btn.setAttribute("aria-pressed","false");
+    btn.setAttribute("data-app", a.key);
+    btn.innerHTML = '<span class="icon" style="background:' + a.bg + '" aria-hidden="true">' + a.icon + "</span>" +
+      "<h3>" + a.title + '<span class="zh">' + a.zh + "</span></h3><p>" + a.blurb + "</p>";
+    btn.addEventListener("click", function(){ selectApp(a.key); });
+    grid.appendChild(btn);
+  });
+  function selectApp(key){
+    var a = APPS.filter(function(x){ return x.key === key; })[0];
+    document.getElementById("app-role").innerHTML = a.role;
+    document.getElementById("app-needs").innerHTML = a.needs;
+    document.getElementById("app-forgives").innerHTML = a.forgives;
+    document.getElementById("app-failure").innerHTML = a.failure;
+    grid.querySelectorAll(".app").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-app") === key ? "true" : "false");
+    });
+  }
+  selectApp("sim");
+
+  /* ---------- credible rollout horizon (schematic) ---------- */
+  var X0 = 70, X1 = 920, YTOP = 55, YBOT = 285;
+  function x(t){ return X0 + (t / 8) * (X1 - X0); }
+  /* schematic decay curves: value in [0,1] */
+  var CURVES = {
+    visual: function(t){ return Math.exp(-t / 9); },
+    traj:   function(t){ return Math.exp(-t / 4.2); },
+    closed: function(t){ return Math.exp(-t / 2.4); }
+  };
+  function y(v){ return YBOT - v * (YBOT - YTOP); }
+  function pathFor(fn){
+    var d = "";
+    for (var t = 0; t <= 8.001; t += 0.2){
+      d += (t === 0 ? "M" : "L") + x(t).toFixed(1) + " " + y(fn(t)).toFixed(1) + " ";
+    }
+    return d;
+  }
+  document.getElementById("curve-visual").setAttribute("d", pathFor(CURVES.visual));
+  document.getElementById("curve-traj").setAttribute("d", pathFor(CURVES.traj));
+  document.getElementById("curve-closed").setAttribute("d", pathFor(CURVES.closed));
+
+  var range = document.getElementById("horizon-range"),
+      val = document.getElementById("horizon-val"),
+      verdict = document.getElementById("horizon-verdict"),
+      line = document.getElementById("horizon-line"),
+      zone = document.getElementById("credible-zone");
+  /* credible horizon in this schematic: where closed-loop usefulness crosses 0.35 */
+  var T_CREDIBLE = -2.4 * Math.log(0.35); /* ≈ 2.52s */
+  zone.setAttribute("width", (x(T_CREDIBLE) - X0).toFixed(1));
+
+  function updateHorizon(){
+    var t = parseFloat(range.value);
+    val.textContent = t.toFixed(1) + "s";
+    line.setAttribute("x1", x(t)); line.setAttribute("x2", x(t));
+    [["dot-visual", CURVES.visual], ["dot-traj", CURVES.traj], ["dot-closed", CURVES.closed]]
+      .forEach(function(pair){
+        var dot = document.getElementById(pair[0]);
+        dot.setAttribute("cx", x(t)); dot.setAttribute("cy", y(pair[1](t)));
+      });
+    if (t <= T_CREDIBLE){
+      verdict.className = "verdict ok";
+      verdict.textContent = "✓ Within the credible horizon for planning";
+    } else if (t <= 5){
+      verdict.className = "verdict mid";
+      verdict.textContent = "⚠ Looks fine, plans poorly — past the credible horizon";
+    } else {
+      verdict.className = "verdict bad";
+      verdict.textContent = "✕ Beyond credible use for this task";
+    }
+  }
+  range.addEventListener("input", updateHorizon);
+  updateHorizon();
+
+  /* ---------- scrollspy ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll("#topnav a"));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute("href")); })
+                      .filter(Boolean);
+  if ("IntersectionObserver" in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          links.forEach(function(a){
+            a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id);
+          });
+        }
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    sections.forEach(function(s){ spy.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
